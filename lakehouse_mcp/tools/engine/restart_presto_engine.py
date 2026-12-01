@@ -1,0 +1,48 @@
+"""
+Restart Presto engine tool.
+
+This tool restarts a Presto engine in watsonx.data.
+
+This file has been modified with the assistance of IBM Bob AI tool
+"""
+
+from typing import Any
+from urllib.parse import quote
+
+from fastmcp import Context
+from fastmcp.exceptions import ToolError
+
+from lakehouse_mcp.observability import get_logger
+from lakehouse_mcp.server import mcp
+
+logger = get_logger(__name__)
+
+
+@mcp.tool()
+async def restart_presto_engine(ctx: Context, engine_id: str) -> dict[str, Any]:
+    """Restart a Presto engine in watsonx.data.
+
+    Args:
+        engine_id: Engine identifier
+
+    Returns:
+        Dict with engine_id, status, message, response
+    """
+    watsonx_client = ctx.fastmcp.watsonx_client
+
+    logger.info("restarting_presto_engine", engine_id=engine_id)
+
+    path = f"/v3/presto_engines/{quote(engine_id, safe='')}/restart"
+    response = await watsonx_client.post(path, {})
+
+    logger.info("presto_engine_restart_initiated", engine_id=engine_id)
+
+    result = {
+        "engine_id": engine_id,
+        "engine_type": "presto",
+        "status": "restarting",
+        "message": "Presto engine restart initiated successfully",
+        "response": response,
+    }
+
+    return result
